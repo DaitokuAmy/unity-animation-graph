@@ -97,6 +97,7 @@ namespace UnityAnimationGraph.Editor {
             _validationLabel = CreateValidationLabel();
             Add(_validationLabel);
 
+            RegisterCallback<WheelEvent>(OnPrecisionZoom);
             SetupZoom(0.05f, 2.5f);
             new ContentDragger { target = this };
             new SelectionDragger { target = this };
@@ -725,6 +726,32 @@ namespace UnityAnimationGraph.Editor {
             }
 
             LoopCountTargetKeyChanged?.Invoke(nodeModel, targetKey);
+        }
+
+        /// <summary>
+        /// Shift 操作中は通常の1/4段分ずつカーソル位置を中心にズーム
+        /// </summary>
+        /// <param name="evt">スクロールイベント</param>
+        private void OnPrecisionZoom(WheelEvent evt) {
+            if (!evt.shiftKey || Mathf.Approximately(evt.delta.y, 0.0f)) {
+                return;
+            }
+
+            if (panel == null || panel.GetCapturingElement(PointerId.mousePointerId) != null) {
+                return;
+            }
+
+            var scale = contentViewContainer.resolvedStyle.scale.value;
+            var position = (Vector3)contentViewContainer.resolvedStyle.translate;
+            var zoomCenter = this.ChangeCoordinatesTo(contentViewContainer, evt.localMousePosition);
+            var pivot = new Vector3(zoomCenter.x + contentViewContainer.layout.x, zoomCenter.y + contentViewContainer.layout.y, 0.0f);
+            var zoom = Mathf.Clamp(scale.y * Mathf.Pow(1.0f + scaleStep, -Mathf.Sign(evt.delta.y) * 0.25f), minScale, maxScale);
+
+            position += Vector3.Scale(pivot, scale);
+            scale = new Vector3(zoom, zoom, 1.0f);
+            position -= Vector3.Scale(pivot, scale);
+            UpdateViewTransform(position, scale);
+            evt.StopImmediatePropagation();
         }
 
         private void OnKeyDown(KeyDownEvent evt) {
