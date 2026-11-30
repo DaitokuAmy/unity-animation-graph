@@ -20,8 +20,6 @@ namespace UnityAnimationGraph {
         private Node[] _nodes = Array.Empty<Node>();
         [SerializeField, Tooltip("グラフが要求する target schema"), HideInInspector]
         private AnimationGraphTargetSchema _targetSchema;
-        [SerializeField, Tooltip("Blackboard key と初期値の定義一覧"), HideInInspector]
-        private BlackboardDefinition[] _blackboardDefinitions = Array.Empty<BlackboardDefinition>();
 
         /// <summary>GraphAsset の asset GUID</summary>
         public string AssetGuid => _assetGuid ?? string.Empty;
@@ -38,7 +36,7 @@ namespace UnityAnimationGraph {
         /// <summary>グラフが要求する target key 定義一覧</summary>
         public IReadOnlyList<TargetDefinition> TargetDefinitions => _targetSchema != null ? _targetSchema.Definitions : Array.Empty<TargetDefinition>();
         /// <summary>グラフが要求する Blackboard key 定義一覧</summary>
-        public IReadOnlyList<BlackboardDefinition> BlackboardDefinitions => _blackboardDefinitions ?? Array.Empty<BlackboardDefinition>();
+        public IReadOnlyList<BlackboardDefinition> BlackboardDefinitions => _targetSchema != null ? _targetSchema.BlackboardDefinitions : Array.Empty<BlackboardDefinition>();
 
         /// <summary>
         /// 指定した ID に対応するノードの取得を試行
@@ -103,8 +101,8 @@ namespace UnityAnimationGraph {
                 return false;
             }
 
-            var definitions = _blackboardDefinitions ?? Array.Empty<BlackboardDefinition>();
-            for (var i = 0; i < definitions.Length; i++) {
+            var definitions = BlackboardDefinitions;
+            for (var i = 0; i < definitions.Count; i++) {
                 var current = definitions[i];
                 if (current.Key != key) {
                     continue;

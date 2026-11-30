@@ -78,7 +78,7 @@ namespace UnityAnimationGraph.Editor {
         private const string TargetSchemaPropertyName = "_targetSchema";
         /// <summary>AnimationGraphTargetSchema の target 定義配列フィールド名</summary>
         private const string TargetDefinitionsPropertyName = "_definitions";
-        /// <summary>AnimationGraphAsset の Blackboard 定義配列フィールド名</summary>
+        /// <summary>AnimationGraphTargetSchema の Blackboard 定義配列フィールド名</summary>
         private const string BlackboardDefinitionsPropertyName = "_blackboardDefinitions";
         /// <summary>schema 定義の key フィールド名</summary>
         private const string KeyPropertyName = "_key";
@@ -971,10 +971,14 @@ namespace UnityAnimationGraph.Editor {
                 throw new ArgumentNullException(nameof(definitions));
             }
 
-            var undoName = "Set Animation Graph Blackboard Definitions";
-            Undo.RecordObject(graphAsset, undoName);
+            if (graphAsset.TargetSchema == null) {
+                throw new InvalidOperationException("Schema is not set.");
+            }
 
-            var serializedGraph = new SerializedObject(graphAsset);
+            var undoName = "Set Animation Graph Blackboard Definitions";
+            Undo.RecordObject(graphAsset.TargetSchema, undoName);
+
+            var serializedGraph = new SerializedObject(graphAsset.TargetSchema);
             var definitionsProperty = serializedGraph.FindProperty(BlackboardDefinitionsPropertyName);
             definitionsProperty.arraySize = definitions.Count;
             for (var i = 0; i < definitions.Count; i++) {
@@ -982,7 +986,7 @@ namespace UnityAnimationGraph.Editor {
             }
 
             serializedGraph.ApplyModifiedProperties();
-            EditorUtility.SetDirty(graphAsset);
+            EditorUtility.SetDirty(graphAsset.TargetSchema);
         }
 
         /// <summary>
@@ -1176,7 +1180,6 @@ namespace UnityAnimationGraph.Editor {
             serializedGraph.FindProperty(StartNodeIdPropertyName).stringValue = string.Empty;
             serializedGraph.FindProperty(NodesPropertyName).arraySize = 0;
             serializedGraph.FindProperty(TargetSchemaPropertyName).objectReferenceValue = null;
-            serializedGraph.FindProperty(BlackboardDefinitionsPropertyName).arraySize = 0;
             serializedGraph.ApplyModifiedProperties();
         }
 

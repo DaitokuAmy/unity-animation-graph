@@ -728,6 +728,10 @@ namespace UnityAnimationGraph.Tests {
             var model = new AnimationGraphAssetEditorModel();
             model.SetGraphAsset(graphAsset);
 
+            var schema = ScriptableObject.CreateInstance<AnimationGraphTargetSchema>();
+            AssetDatabase.AddObjectToAsset(schema, graphAsset);
+            model.SetTargetSchema(schema);
+
             model.SetBlackboardDefinitions(new BlackboardDefinition("flag", true), new BlackboardDefinition("speed", 1.5f));
 
             Assert.That(model.BlackboardDefinitions.Count, Is.EqualTo(2));

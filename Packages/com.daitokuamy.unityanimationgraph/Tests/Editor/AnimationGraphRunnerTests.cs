@@ -335,16 +335,18 @@ namespace UnityAnimationGraph.Tests {
             var secondStartNode = builder.CreateStartNode("secondStart");
             var secondGraphAsset = builder.CreateGraph("secondStart", secondStartNode);
             builder.SetBlackboardDefinitions(firstGraphAsset, new BlackboardDefinition("speed", 1.5f));
-            builder.SetBlackboardDefinitions(secondGraphAsset, new BlackboardDefinition("speed", 2.5f));
+            builder.SetTargetSchema(secondGraphAsset, firstGraphAsset.TargetSchema);
             var gameObject = new GameObject("AnimationGraphRunnerTest");
 
             try {
                 var runner = gameObject.AddComponent<AnimationGraphRunner>();
+                runner.TargetSchema = firstGraphAsset.TargetSchema;
                 runner.GraphAsset = firstGraphAsset;
                 Assert.IsTrue(runner.Context.TryGetBlackboardValue("speed", out float firstDefaultValue));
                 Assert.That(firstDefaultValue, Is.EqualTo(1.5f).Within(0.0001f));
 
                 Assert.IsTrue(runner.SetBlackboardValue("speed", 9.0f));
+                builder.SetBlackboardDefinitions(secondGraphAsset, new BlackboardDefinition("speed", 2.5f));
                 runner.GraphAsset = secondGraphAsset;
 
                 Assert.IsTrue(runner.Context.TryGetBlackboardValue("speed", out float secondDefaultValue));
@@ -382,6 +384,7 @@ namespace UnityAnimationGraph.Tests {
 
             try {
                 var runner = gameObject.AddComponent<AnimationGraphRunner>();
+                runner.TargetSchema = graphAsset.TargetSchema;
                 runner.GraphAsset = graphAsset;
 
                 Assert.IsTrue(runner.SetBlackboardValue("flag", true));
@@ -425,6 +428,7 @@ namespace UnityAnimationGraph.Tests {
 
             try {
                 var runner = gameObject.AddComponent<AnimationGraphRunner>();
+                runner.TargetSchema = graphAsset.TargetSchema;
                 runner.GraphAsset = graphAsset;
 
                 Assert.IsFalse(runner.SetBlackboardValue("speed", 24));
@@ -477,9 +481,9 @@ namespace UnityAnimationGraph.Tests {
             using var builder = new AnimationGraphTestBuilder();
             var startNode = builder.CreateStartNode("start");
             var graphAsset = builder.CreateGraph("start", startNode);
-            builder.SetBlackboardDefinitions(graphAsset, new BlackboardDefinition("speed", 1.5f));
             var targetSchema = builder.CreateTargetSchema(new TargetDefinition("actor"));
             builder.SetTargetSchema(graphAsset, targetSchema);
+            builder.SetBlackboardDefinitions(graphAsset, new BlackboardDefinition("speed", 1.5f));
             var runnerObject = new GameObject("AnimationGraphRunnerTest");
             var actorObject = new GameObject("Actor");
 

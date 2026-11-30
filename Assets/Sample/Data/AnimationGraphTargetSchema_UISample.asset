@@ -34,3 +34,34 @@ MonoBehaviour:
   - _key: ColorTargets
     _monoScriptGuid: 00000000000000000000000000000004
     _multiplicity: 1
+  _blackboardDefinitions:
+  - _key: TargetAngle
+    _valueType: 5
+    _defaultBoolValue: 0
+    _defaultIntValue: 0
+    _defaultFloatValue: 0
+    _defaultStringValue:
+    _defaultVector2Value: {x: 0, y: 0}
+    _defaultVector3Value: {x: 0, y: 0, z: 180}
+    _defaultColorValue: {r: 0, g: 0, b: 0, a: 0}
+    _defaultVector4Value: {x: 0, y: 0, z: 0, w: 0}
+  - _key: TargetColor1
+    _valueType: 7
+    _defaultBoolValue: 0
+    _defaultIntValue: 0
+    _defaultFloatValue: 0
+    _defaultStringValue:
+    _defaultVector2Value: {x: 0, y: 0}
+    _defaultVector3Value: {x: 0, y: 0, z: 0}
+    _defaultColorValue: {r: 1, g: 0, b: 0, a: 1}
+    _defaultVector4Value: {x: 0, y: 0, z: 0, w: 0}
+  - _key: IsPrimary
+    _valueType: 0
+    _defaultBoolValue: 1
+    _defaultIntValue: 0
+    _defaultFloatValue: 0
+    _defaultStringValue:
+    _defaultVector2Value: {x: 0, y: 0}
+    _defaultVector3Value: {x: 0, y: 0, z: 0}
+    _defaultColorValue: {r: 0, g: 0, b: 0, a: 0}
+    _defaultVector4Value: {x: 0, y: 0, z: 0, w: 0}

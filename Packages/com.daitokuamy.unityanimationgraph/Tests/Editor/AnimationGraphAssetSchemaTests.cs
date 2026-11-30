@@ -11,7 +11,7 @@ namespace UnityAnimationGraph.Tests {
         private const string TargetSchemaPropertyName = "_targetSchema";
         /// <summary>AnimationGraphTargetSchema の target 定義配列フィールド名</summary>
         private const string TargetDefinitionsPropertyName = "_definitions";
-        /// <summary>AnimationGraphAsset の Blackboard 定義配列フィールド名</summary>
+        /// <summary>AnimationGraphTargetSchema の Blackboard 定義配列フィールド名</summary>
         private const string BlackboardDefinitionsPropertyName = "_blackboardDefinitions";
         /// <summary>schema 定義の key フィールド名</summary>
         private const string KeyPropertyName = "_key";
@@ -56,8 +56,8 @@ namespace UnityAnimationGraph.Tests {
                 Assert.IsFalse(graphAsset.TryGetTargetDefinition("missing", out _));
             }
             finally {
+                Object.DestroyImmediate(graphAsset.TargetSchema);
                 Object.DestroyImmediate(graphAsset);
-                Object.DestroyImmediate(targetSchema);
             }
         }
 
@@ -85,6 +85,7 @@ namespace UnityAnimationGraph.Tests {
                 Assert.IsFalse(graphAsset.TryGetBlackboardDefinition("missing", out _));
             }
             finally {
+                Object.DestroyImmediate(graphAsset.TargetSchema);
                 Object.DestroyImmediate(graphAsset);
             }
         }
@@ -130,8 +131,29 @@ namespace UnityAnimationGraph.Tests {
                 Assert.That(boundsValue, Is.EqualTo(vector4DefaultValue));
             }
             finally {
+                Object.DestroyImmediate(graphAsset.TargetSchema);
                 Object.DestroyImmediate(graphAsset);
             }
+        }
+
+        /// <summary>
+        /// 同じ Schema を参照するグラフは Blackboard 定義と初期値を共有する
+        /// </summary>
+        [Test]
+        public void BlackboardDefinitions_AreSharedThroughTargetSchema() {
+            using var builder = new AnimationGraphTestBuilder();
+            var first = builder.CreateGraph(string.Empty);
+            var second = builder.CreateGraph(string.Empty);
+            builder.SetBlackboardDefinitions(first, new BlackboardDefinition("speed", 1.5f));
+            builder.SetTargetSchema(second, first.TargetSchema);
+
+            Assert.That(second.BlackboardDefinitions, Is.SameAs(first.TargetSchema.BlackboardDefinitions));
+            Assert.IsTrue(second.TryGetBlackboardDefaultValue("speed", out float value));
+            Assert.That(value, Is.EqualTo(1.5f));
+
+            builder.SetTargetSchema(second, null);
+            Assert.That(second.BlackboardDefinitions, Is.Empty);
+            Assert.IsFalse(second.TryGetBlackboardDefinition("speed", out _));
         }
 
         /// <summary>
@@ -170,6 +192,13 @@ namespace UnityAnimationGraph.Tests {
         /// <param name="definitions">設定する Blackboard 定義一覧</param>
         private void SetBlackboardDefinitions(AnimationGraphAsset graphAsset, params BlackboardDefinition[] definitions) {
             var serializedGraph = new SerializedObject(graphAsset);
+            var schema = graphAsset.TargetSchema;
+            if (schema == null) {
+                schema = ScriptableObject.CreateInstance<AnimationGraphTargetSchema>();
+                SetTargetSchema(graphAsset, schema);
+            }
+
+            serializedGraph = new SerializedObject(schema);
             var definitionsProperty = serializedGraph.FindProperty(BlackboardDefinitionsPropertyName);
             definitionsProperty.arraySize = definitions.Length;
             for (var i = 0; i < definitions.Length; i++) {

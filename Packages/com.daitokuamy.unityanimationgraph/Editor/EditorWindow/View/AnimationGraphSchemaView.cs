@@ -352,7 +352,7 @@ namespace UnityAnimationGraph.Editor {
                 return;
             }
 
-            if (_serializedGraph == null || _blackboardDefinitionsList == null) {
+            if (_serializedGraph == null || _serializedTargetSchema?.targetObject != _graphAsset.TargetSchema) {
                 RebuildLists();
             }
 
@@ -363,17 +363,17 @@ namespace UnityAnimationGraph.Editor {
                 DrawSeedField(_serializedGraph.FindProperty(RandomSeedPropertyName), _serializedGraph.FindProperty(GraphSeedPropertyName));
                 EditorGUILayout.Space(8.0f);
                 EditorGUI.BeginChangeCheck();
-                EditorGUILayout.PropertyField(_serializedGraph.FindProperty(TargetSchemaPropertyName), new GUIContent("Target Schema"));
+                EditorGUILayout.PropertyField(_serializedGraph.FindProperty(TargetSchemaPropertyName), new GUIContent("Schema"));
                 var targetSchemaChanged = EditorGUI.EndChangeCheck();
                 if (_targetDefinitionsList != null) {
                     _targetDefinitionsList.DoLayoutList();
                 }
                 else {
-                    EditorGUILayout.HelpBox("Target Schema is not set", MessageType.Info);
+                    EditorGUILayout.HelpBox("Schema is not set", MessageType.Info);
                 }
 
                 EditorGUILayout.Space(8.0f);
-                _blackboardDefinitionsList.DoLayoutList();
+                _blackboardDefinitionsList?.DoLayoutList();
                 if (targetSchemaChanged) {
                     _serializedGraph.ApplyModifiedProperties();
                     EditorUtility.SetDirty(_graphAsset);
@@ -405,9 +405,8 @@ namespace UnityAnimationGraph.Editor {
             if (_graphAsset.TargetSchema != null) {
                 _serializedTargetSchema = new SerializedObject(_graphAsset.TargetSchema);
                 _targetDefinitionsList = CreateTargetDefinitionsList(_serializedTargetSchema.FindProperty(TargetDefinitionsPropertyName));
+                _blackboardDefinitionsList = CreateBlackboardDefinitionsList(_serializedTargetSchema.FindProperty(BlackboardDefinitionsPropertyName));
             }
-
-            _blackboardDefinitionsList = CreateBlackboardDefinitionsList(_serializedGraph.FindProperty(BlackboardDefinitionsPropertyName));
         }
 
         private ReorderableList CreateTargetDefinitionsList(SerializedProperty definitionsProperty) {
@@ -421,7 +420,7 @@ namespace UnityAnimationGraph.Editor {
         }
 
         private ReorderableList CreateBlackboardDefinitionsList(SerializedProperty definitionsProperty) {
-            var list = new ReorderableList(_serializedGraph, definitionsProperty, true, true, true, true) {
+            var list = new ReorderableList(_serializedTargetSchema, definitionsProperty, true, true, true, true) {
                 drawHeaderCallback = rect => EditorGUI.LabelField(rect, "Blackboard"),
                 drawElementCallback = (rect, index, _, _) => DrawBlackboardDefinitionElement(rect, definitionsProperty.GetArrayElementAtIndex(index)),
                 elementHeightCallback = index => GetBlackboardDefinitionElementHeight(definitionsProperty.GetArrayElementAtIndex(index)),

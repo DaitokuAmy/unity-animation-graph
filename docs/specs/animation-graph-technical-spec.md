@@ -165,8 +165,7 @@ public interface IAnimationGraphContext : IAnimationGraphBlackboard {
 - node list
 - edge list または node ごとの next node id list
 - start node id
-- blackboard variable definitions (`BlackboardDefinition`, `BlackboardValueType`)
-- target key definitions (`TargetDefinition`)
+- Target と Blackboard の定義・初期値を保持する共有 Schema (`AnimationGraphTargetSchema`) への参照
 - editor 用の最小限の永続表示設定
 
 ノード間参照の永続化は、Unity オブジェクト参照ではなく node id ベースを基本とする。

@@ -206,6 +206,11 @@ namespace UnityAnimationGraph.Tests {
         /// <param name="definitions">設定する Blackboard 定義一覧</param>
         public void SetBlackboardDefinitions(AnimationGraphAsset graphAsset, params BlackboardDefinition[] definitions) {
             var serializedGraph = new SerializedObject(graphAsset);
+            if (graphAsset.TargetSchema == null) {
+                SetTargetSchema(graphAsset, CreateTargetSchema());
+            }
+
+            serializedGraph = new SerializedObject(graphAsset.TargetSchema);
             var definitionsProperty = serializedGraph.FindProperty(BlackboardDefinitionsPropertyName);
             definitionsProperty.arraySize = definitions.Length;
             for (var i = 0; i < definitions.Length; i++) {

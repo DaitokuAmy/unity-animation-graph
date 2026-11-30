@@ -431,37 +431,6 @@ MonoBehaviour:
   - {fileID: 6027381182163650960}
   - {fileID: -783443637684877910}
   _targetSchema: {fileID: 11400000, guid: a0548e840ffbd534fb56dee03b4e7393, type: 2}
-  _blackboardDefinitions:
-  - _key: TargetAngle
-    _valueType: 5
-    _defaultBoolValue: 0
-    _defaultIntValue: 0
-    _defaultFloatValue: 0
-    _defaultStringValue: 
-    _defaultVector2Value: {x: 0, y: 0}
-    _defaultVector3Value: {x: 0, y: 0, z: 180}
-    _defaultColorValue: {r: 0, g: 0, b: 0, a: 0}
-    _defaultVector4Value: {x: 0, y: 0, z: 0, w: 0}
-  - _key: TargetColor1
-    _valueType: 7
-    _defaultBoolValue: 0
-    _defaultIntValue: 0
-    _defaultFloatValue: 0
-    _defaultStringValue: 
-    _defaultVector2Value: {x: 0, y: 0}
-    _defaultVector3Value: {x: 0, y: 0, z: 0}
-    _defaultColorValue: {r: 1, g: 0, b: 0, a: 1}
-    _defaultVector4Value: {x: 0, y: 0, z: 0, w: 0}
-  - _key: IsPrimary
-    _valueType: 0
-    _defaultBoolValue: 1
-    _defaultIntValue: 0
-    _defaultFloatValue: 0
-    _defaultStringValue: 
-    _defaultVector2Value: {x: 0, y: 0}
-    _defaultVector3Value: {x: 0, y: 0, z: 0}
-    _defaultColorValue: {r: 0, g: 0, b: 0, a: 0}
-    _defaultVector4Value: {x: 0, y: 0, z: 0, w: 0}
 --- !u!114 &832963955223547466
 MonoBehaviour:
   m_ObjectHideFlags: 0

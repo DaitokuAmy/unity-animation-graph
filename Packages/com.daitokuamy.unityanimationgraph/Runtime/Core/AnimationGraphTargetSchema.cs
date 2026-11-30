@@ -4,12 +4,18 @@ using UnityEngine;
 
 namespace UnityAnimationGraph {
     /// <summary>
-    /// 複数の AnimationGraphAsset で共有する target 定義
+    /// 複数の AnimationGraphAsset で共有する Target と Blackboard の定義
     /// </summary>
     [CreateAssetMenu(fileName = "AnimationGraphTargetSchema", menuName = "Unity Animation Graph/Target Schema")]
     public sealed class AnimationGraphTargetSchema : ScriptableObject {
         [SerializeField, Tooltip("Runner がバインドする target key 定義一覧")]
         private TargetDefinition[] _definitions = Array.Empty<TargetDefinition>();
+
+        [SerializeField, Tooltip("Blackboard key と型と初期値の定義一覧")]
+        private BlackboardDefinition[] _blackboardDefinitions = Array.Empty<BlackboardDefinition>();
+
+        /// <summary>Blackboard key と初期値の定義一覧</summary>
+        public IReadOnlyList<BlackboardDefinition> BlackboardDefinitions => _blackboardDefinitions ?? Array.Empty<BlackboardDefinition>();
 
         /// <summary>target key 定義一覧</summary>
         public IReadOnlyList<TargetDefinition> Definitions => _definitions ?? Array.Empty<TargetDefinition>();
