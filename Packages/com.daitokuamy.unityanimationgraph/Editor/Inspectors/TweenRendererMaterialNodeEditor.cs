@@ -136,7 +136,11 @@ namespace UnityAnimationGraph.Editor {
                 return null;
             }
 
+#if UNITY_6000_4_OR_NEWER
+            var runners = FindObjectsByType<AnimationGraphRunner>(FindObjectsInactive.Include);
+#else
             var runners = FindObjectsByType<AnimationGraphRunner>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+#endif
             for (var i = 0; i < runners.Length; i++) {
                 var runner = runners[i];
                 if (!ContainsNode(runner.GraphAsset, node) || !runner.TryGetTarget(node.TargetKey, out Renderer renderer)) {

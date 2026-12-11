@@ -1,5 +1,8 @@
 using UnityEditor;
 using UnityEditor.Callbacks;
+#if UNITY_6000_3_OR_NEWER
+using UnityEngine;
+#endif
 
 namespace UnityAnimationGraph.Editor {
     /// <summary>
@@ -9,12 +12,18 @@ namespace UnityAnimationGraph.Editor {
         /// <summary>
         /// Project Window で Asset が開かれたときの処理
         /// </summary>
-        /// <param name="instanceId">開かれた Asset の instance ID</param>
+        /// <param name="assetId">開かれた Asset の ID</param>
         /// <param name="line">開かれた行番号</param>
         /// <returns>AnimationGraphAsset を処理した場合は true</returns>
         [OnOpenAsset]
-        private static bool OnOpenAsset(int instanceId, int line) {
-            if (EditorUtility.InstanceIDToObject(instanceId) is not AnimationGraphAsset graphAsset) {
+#if UNITY_6000_3_OR_NEWER
+        private static bool OnOpenAsset(EntityId assetId, int line) {
+            var asset = EditorUtility.EntityIdToObject(assetId);
+#else
+        private static bool OnOpenAsset(int assetId, int line) {
+            var asset = EditorUtility.InstanceIDToObject(assetId);
+#endif
+            if (asset is not AnimationGraphAsset graphAsset) {
                 return false;
             }
 
