@@ -91,6 +91,52 @@ namespace UnityAnimationGraph.Tests {
         }
 
         /// <summary>
+        /// Material relative tweens preserve their captured base across seeks and completion
+        /// </summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FloatNode_SeekPreservesRelativeBase(bool completePlayback) {
+            using var builder = new AnimationGraphTestBuilder();
+            var gameObject = new GameObject("Target", typeof(MeshRenderer));
+            Material material = null;
+            try {
+                var renderer = gameObject.GetComponent<MeshRenderer>();
+                material = new Material(Shader.Find(ShaderName));
+                material.SetFloat("_FloatValue", 10.0f);
+                renderer.sharedMaterial = material;
+                var start = builder.CreateStartNode("start", "move");
+                var move = builder.CreateNode<TweenRendererMaterialFloatNode>("move");
+                ConfigureNode(move, "_FloatValue");
+                SetFloatTween(move, 2.0f, 6.0f);
+                var serializedNode = new SerializedObject(move);
+                var tween = serializedNode.FindProperty("_tween");
+                tween.FindPropertyRelative("_before").FindPropertyRelative("_relative").boolValue = true;
+                tween.FindPropertyRelative("_after").FindPropertyRelative("_relative").boolValue = true;
+                serializedNode.ApplyModifiedPropertiesWithoutUndo();
+                var player = new AnimationGraphPlayer();
+                player.SetContext(CreateContext(renderer));
+                player.SetGraph(builder.CreateGraph("start", start, move));
+                player.Play();
+                player.Tick(completePlayback ? 2.0f : 1.0f);
+                var block = new MaterialPropertyBlock();
+                for (var i = 0; i < 3; i++) {
+                    player.Seek(0.0f);
+                    renderer.GetPropertyBlock(block, 0);
+                    Assert.That(block.GetFloat("_FloatValue"), Is.EqualTo(12.0f).Within(0.0001f));
+                }
+
+                player.Seek(1.0f);
+                renderer.GetPropertyBlock(block, 0);
+                Assert.That(block.GetFloat("_FloatValue"), Is.EqualTo(14.0f).Within(0.0001f));
+                Assert.That(material.GetFloat("_FloatValue"), Is.EqualTo(10.0f));
+            }
+            finally {
+                DestroyObject(material);
+                DestroyObject(gameObject);
+            }
+        }
+
+        /// <summary>
         /// Preview cleanup は対象 Material slot の PropertyBlock をクリア
         /// </summary>
         [Test]

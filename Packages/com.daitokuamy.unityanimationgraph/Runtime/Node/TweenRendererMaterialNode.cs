@@ -7,7 +7,7 @@ namespace UnityAnimationGraph {
     /// </summary>
     /// <typeparam name="TTween">使用する Tween 設定型</typeparam>
     /// <typeparam name="TValue">Tween で補間する値型</typeparam>
-    public abstract class TweenRendererMaterialNode<TTween, TValue> : ActionNode<Renderer>, IPreviewCleanupNode
+    public abstract class TweenRendererMaterialNode<TTween, TValue> : ActionNode<Renderer>, IPreviewCleanupNode, IActionNodeStateRestorer
         where TTween : Tween {
         /// <summary>
         /// Renderer Material Tween node の実行状態
@@ -40,6 +40,23 @@ namespace UnityAnimationGraph {
         protected abstract TTween TweenSettings { get; }
         /// <summary>操作する Shader property name</summary>
         protected string ShaderPropertyName => _propertyName;
+
+        /// <inheritdoc/>
+        void IActionNodeStateRestorer.RestoreBaseValue(IAnimationGraphContext context, IActionNodeState state) {
+            var materialState = (State)state;
+            if (!materialState.IsValid || materialState.Material == null || !TryResolveTarget(context, out var target)) {
+                return;
+            }
+
+            if (materialState.IsPreview) {
+                target.GetPropertyBlock(materialState.PropertyBlock, _materialIndex);
+            }
+
+            ApplyValue(materialState, materialState.BaseValue);
+            if (materialState.IsPreview) {
+                target.SetPropertyBlock(materialState.PropertyBlock, _materialIndex);
+            }
+        }
 
         /// <inheritdoc/>
         protected override IActionNodeState CreateState() {

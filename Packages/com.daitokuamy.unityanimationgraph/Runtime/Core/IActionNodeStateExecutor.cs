@@ -1,5 +1,17 @@
 namespace UnityAnimationGraph {
     /// <summary>
+    /// Restores a node's captured value before rebuilding a seek evaluation
+    /// </summary>
+    internal interface IActionNodeStateRestorer {
+        /// <summary>
+        /// Restores the captured value if the node has been evaluated
+        /// </summary>
+        /// <param name="context">Evaluation context</param>
+        /// <param name="state">Node execution state</param>
+        void RestoreBaseValue(IAnimationGraphContext context, IActionNodeState state);
+    }
+
+    /// <summary>
     /// ActionNode state を使用してライフサイクルを実行する内部インターフェース
     /// </summary>
     internal interface IActionNodeStateExecutor {

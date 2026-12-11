@@ -206,6 +206,108 @@ namespace UnityAnimationGraph.Tests {
         }
 
         /// <summary>
+        /// Seeking repeatedly preserves the original base even at time zero and after completion
+        /// </summary>
+        [TestCase(0.0f, false)]
+        [TestCase(2.0f, false)]
+        [TestCase(0.0f, true)]
+        [TestCase(2.0f, true)]
+        public void PositionNode_SeekPreservesRelativeBase(float before, bool completePlayback) {
+            using var builder = new AnimationGraphTestBuilder();
+            var gameObject = new GameObject("Target");
+            try {
+                gameObject.transform.localPosition = Vector3.right * 10.0f;
+                var start = builder.CreateStartNode("start", "move");
+                var move = builder.CreateNode<TweenTransformPositionNode>("move");
+                SetActionTargetKey(move, TargetKey);
+                SetVector3TweenDirect(move, Vector3.right * before, Vector3.right * 6.0f, 2.0f, EaseType.Linear, Vector3IgnoreMask.None, true, true);
+                var player = new AnimationGraphPlayer();
+                player.SetContext(CreateContext(gameObject.transform));
+                player.SetGraph(builder.CreateGraph("start", start, move));
+                player.Play();
+                player.Tick(completePlayback ? 2.0f : 1.0f);
+
+                for (var i = 0; i < 3; i++) {
+                    player.Seek(0.0f);
+                    AssertVector3(gameObject.transform.localPosition, Vector3.right * (10.0f + before));
+                }
+
+                player.Seek(1.0f);
+                AssertVector3(gameObject.transform.localPosition, Vector3.right * (13.0f + before * 0.5f));
+                player.Seek(2.0f);
+                AssertVector3(gameObject.transform.localPosition, Vector3.right * 16.0f);
+            }
+            finally {
+                DestroyObject(gameObject);
+            }
+        }
+
+        /// <summary>
+        /// Seeking before a later tween restores its value before rebuilding sequential bases
+        /// </summary>
+        [Test]
+        public void PositionNode_SeekRebuildsSequentialRelativeBases() {
+            using var builder = new AnimationGraphTestBuilder();
+            var gameObject = new GameObject("Target");
+            try {
+                gameObject.transform.localPosition = Vector3.right * 10.0f;
+                var start = builder.CreateStartNode("start", "first");
+                var first = builder.CreateNode<TweenTransformPositionNode>("first");
+                var second = builder.CreateNode<TweenTransformPositionNode>("second");
+                builder.SetNextNodeIds(first, "second");
+                SetActionTargetKey(first, TargetKey);
+                SetActionTargetKey(second, TargetKey);
+                SetVector3TweenDirect(first, Vector3.right * 2.0f, Vector3.right * 6.0f, 2.0f, EaseType.Linear, Vector3IgnoreMask.None, true, true);
+                SetVector3TweenDirect(second, Vector3.right * 3.0f, Vector3.right * 7.0f, 2.0f, EaseType.Linear, Vector3IgnoreMask.None, true, true);
+                var player = new AnimationGraphPlayer();
+                player.SetContext(CreateContext(gameObject.transform));
+                player.SetGraph(builder.CreateGraph("start", start, first, second));
+                player.Play();
+                player.Tick(4.0f);
+                AssertVector3(gameObject.transform.localPosition, Vector3.right * 23.0f);
+                player.Seek(1.0f);
+                AssertVector3(gameObject.transform.localPosition, Vector3.right * 14.0f);
+                player.Seek(3.0f);
+                AssertVector3(gameObject.transform.localPosition, Vector3.right * 21.0f);
+            }
+            finally {
+                DestroyObject(gameObject);
+            }
+        }
+
+        /// <summary>
+        /// A new playback or loop captures the current position as its relative base
+        /// </summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PositionNode_NewPlaybackRecapturesRelativeBase(bool loop) {
+            using var builder = new AnimationGraphTestBuilder();
+            var gameObject = new GameObject("Target");
+            try {
+                gameObject.transform.localPosition = Vector3.right * 10.0f;
+                var start = builder.CreateStartNode("start", "move");
+                var move = builder.CreateNode<TweenTransformPositionNode>("move");
+                SetActionTargetKey(move, TargetKey);
+                SetVector3TweenDirect(move, Vector3.zero, Vector3.right * 6.0f, 2.0f, EaseType.Linear, Vector3IgnoreMask.None, true, true);
+                var player = new AnimationGraphPlayer { Loop = loop };
+                player.SetContext(CreateContext(gameObject.transform));
+                player.SetGraph(builder.CreateGraph("start", start, move));
+                player.Play();
+                player.Tick(2.0f);
+                AssertVector3(gameObject.transform.localPosition, Vector3.right * 16.0f);
+                if (!loop) {
+                    player.Play();
+                }
+
+                player.Tick(1.0f);
+                AssertVector3(gameObject.transform.localPosition, Vector3.right * 19.0f);
+            }
+            finally {
+                DestroyObject(gameObject);
+            }
+        }
+
+        /// <summary>
         /// Rotation node は Euler 角で localRotation を補間する
         /// </summary>
         [Test]

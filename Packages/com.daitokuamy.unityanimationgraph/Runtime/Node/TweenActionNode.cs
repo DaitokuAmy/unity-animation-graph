@@ -18,7 +18,7 @@ namespace UnityAnimationGraph {
     /// <typeparam name="TTarget">Tween の適用対象 Component 型</typeparam>
     /// <typeparam name="TTween">使用する Tween 設定型</typeparam>
     /// <typeparam name="TValue">Tween で補間する値型</typeparam>
-    public abstract class TweenActionNode<TTarget, TTween, TValue> : ActionNode<TTarget>
+    public abstract class TweenActionNode<TTarget, TTween, TValue> : ActionNode<TTarget>, IActionNodeStateRestorer
         where TTarget : Component
         where TTween : Tween {
         [SerializeField, Min(0.0f), Tooltip("Tween にかける時間")]
@@ -28,6 +28,14 @@ namespace UnityAnimationGraph {
 
         /// <summary>Tween 設定</summary>
         protected abstract TTween TweenSettings { get; }
+
+        /// <inheritdoc/>
+        void IActionNodeStateRestorer.RestoreBaseValue(IAnimationGraphContext context, IActionNodeState state) {
+            var tweenState = (TweenActionNodeState<TValue>)state;
+            if (tweenState.HasBaseValue && TryResolveTarget(context, out var target)) {
+                ApplyValue(target, tweenState.BaseValue);
+            }
+        }
 
         /// <inheritdoc/>
         protected override IActionNodeState CreateState() {

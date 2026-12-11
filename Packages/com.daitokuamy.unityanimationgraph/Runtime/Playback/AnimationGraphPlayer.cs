@@ -668,7 +668,7 @@ namespace UnityAnimationGraph {
                 CancelActiveNodes();
             }
             else {
-                ClearActiveNodes();
+                ClearActiveNodes(false);
             }
 
             _playStatus = playStatus;
@@ -698,18 +698,21 @@ namespace UnityAnimationGraph {
         /// <summary>
         /// active node の記録をクリア
         /// </summary>
-        private void ClearActiveNodes() {
+        /// <param name="clearActionNodeStates">Discard captured state when starting a new playback</param>
+        private void ClearActiveNodes(bool clearActionNodeStates = true) {
             _activeScheduledNodes.Clear();
             _nextActiveScheduledNodes.Clear();
-            _actionNodeStates = Array.Empty<IActionNodeState>();
+            if (clearActionNodeStates) {
+                _actionNodeStates = Array.Empty<IActionNodeState>();
+            }
         }
 
         /// <summary>
-        /// 指定時刻までに評価済みの node を逆順に初期 localTime で評価
+        /// Restores evaluated Tween values in reverse order and evaluates other nodes at their initial local time
         /// </summary>
         /// <param name="fromTime">巻き戻しを開始する時刻</param>
         private void ResetEvaluatedNodesToStart(float fromTime) {
-            if (_schedule == null || fromTime <= TimeComparisonEpsilon) {
+            if (_schedule == null) {
                 return;
             }
 
@@ -720,7 +723,12 @@ namespace UnityAnimationGraph {
                     continue;
                 }
 
-                EvaluateScheduledNode(scheduledNode, 0.0f);
+                if (scheduledNode.Node is IActionNodeStateRestorer restorer) {
+                    restorer.RestoreBaseValue(scheduledNode.Context ?? _context, GetActionNodeState(scheduledNode));
+                }
+                else if (fromTime > TimeComparisonEpsilon) {
+                    EvaluateScheduledNode(scheduledNode, 0.0f);
+                }
             }
         }
 
