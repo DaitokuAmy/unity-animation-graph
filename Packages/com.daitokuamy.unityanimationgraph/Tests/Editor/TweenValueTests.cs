@@ -87,6 +87,20 @@ namespace UnityAnimationGraph.Tests {
         }
 
         /// <summary>
+        /// Relative color preserves an explicitly supplied transparent black multiplier
+        /// </summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ColorParameter_PreservesRelativeTransparentBlack(bool useBlackboard) {
+            var context = new TestAnimationGraphContext();
+            context.SetBlackboardValue("color", Color.clear);
+            var parameter = useBlackboard ? ColorParameter.Blackboard("color", true) : new ColorParameter(Color.clear, true);
+
+            Assert.IsTrue(parameter.TryGetValue(context, Color.white, out Color value));
+            Assert.That(value, Is.EqualTo(Color.clear));
+        }
+
+        /// <summary>
         /// ColorTween は基準色なし評価で相対色を黒透明にしない
         /// </summary>
         [Test]

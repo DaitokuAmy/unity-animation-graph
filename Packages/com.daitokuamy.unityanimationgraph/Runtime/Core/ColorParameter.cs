@@ -84,10 +84,6 @@ namespace UnityAnimationGraph {
             }
 
             if (_relative) {
-                if (value == default(Color)) {
-                    value = Color.white;
-                }
-
                 value *= baseValue;
             }
 
